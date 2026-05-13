@@ -1,0 +1,1393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Methodology Advisor — Impact Assessment for ICAR Researchers</title>
+<meta name="description" content="A decision-support heuristic engine that helps ICAR researchers choose appropriate methodologies for assessing the impact of agricultural technologies, capacity-building and policy interventions." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  /* Earthy palette: soil, harvest, lentil, kharif sky */
+  --paper:#f4ecdf;        /* aged paper */
+  --paper-2:#ebe0cc;      /* slightly deeper */
+  --ink:#1d1610;          /* near-black, warm */
+  --ink-2:#3a2e22;        /* secondary text */
+  --rust:#a8421c;         /* terracotta, primary accent */
+  --rust-deep:#7a2e12;
+  --ochre:#c98a1a;        /* turmeric/marigold */
+  --moss:#4d5d3a;         /* dryland sage */
+  --moss-deep:#2f3a23;
+  --indigo:#2a3a55;       /* monsoon */
+  --line:#1d1610;
+  --rule:rgba(29,22,16,.18);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Newsreader', Georgia, serif;
+  font-size:18px;
+  line-height:1.55;
+  font-feature-settings:"ss01","ss02","onum";
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(168,66,28,.06), transparent 50%),
+    radial-gradient(ellipse at 100% 100%, rgba(77,93,58,.07), transparent 60%);
+}
+::selection{background:var(--rust);color:var(--paper)}
+
+/* ===== Grain overlay ===== */
+body::before{
+  content:"";
+  position:fixed;inset:0;
+  pointer-events:none;
+  opacity:.35;
+  z-index:2;
+  background-image:url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.08 0 0 0 0 0.06 0 0 0 0.4 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  mix-blend-mode:multiply;
+}
+
+/* ===== Typography ===== */
+.display{
+  font-family:'Fraunces', 'Newsreader', Georgia, serif;
+  font-weight:400;
+  font-variation-settings:"SOFT" 30, "WONK" 1, "opsz" 144;
+  letter-spacing:-0.02em;
+  line-height:.95;
+}
+.mono{font-family:'JetBrains Mono', ui-monospace, monospace;font-size:.78em;letter-spacing:-0.01em}
+.smallcap{
+  font-family:'Fraunces', serif;
+  font-feature-settings:"smcp","c2sc";
+  text-transform:lowercase;
+  letter-spacing:.12em;
+  font-weight:500;
+  font-size:.78em;
+}
+
+/* ===== Layout shell ===== */
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px;position:relative;z-index:1}
+@media (max-width:720px){ .wrap{padding:0 20px} body{font-size:17px} }
+
+/* ===== Top bar ===== */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 32px;
+  border-bottom:1px solid var(--line);
+  background:var(--paper);
+  position:sticky;top:0;z-index:10;
+  backdrop-filter:saturate(120%);
+}
+.brand{display:flex;align-items:center;gap:12px;font-family:'Fraunces',serif;font-weight:500}
+.brand svg{width:28px;height:28px}
+.brand .num{font-feature-settings:"tnum";color:var(--rust);font-size:.85em}
+.topbar nav{display:flex;gap:22px}
+.topbar nav a{
+  color:var(--ink);text-decoration:none;
+  font-family:'Fraunces',serif;font-size:.92rem;font-weight:400;
+  border-bottom:1px solid transparent;padding-bottom:2px;
+  transition:border-color .2s, color .2s;
+}
+.topbar nav a:hover{border-color:var(--rust);color:var(--rust)}
+@media (max-width:760px){ .topbar nav{display:none} }
+
+/* ===== HERO ===== */
+.hero{
+  position:relative;
+  padding:64px 0 80px;
+  border-bottom:1px solid var(--line);
+  overflow:hidden;
+}
+.hero .wrap{display:grid;grid-template-columns:1.2fr .9fr;gap:48px;align-items:end}
+@media (max-width:960px){ .hero .wrap{grid-template-columns:1fr;gap:24px} }
+
+.kicker{
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:28px;
+}
+.kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--rust)}
+.kicker .line{flex:0 0 60px;height:1px;background:var(--ink)}
+.kicker span{font-family:'Fraunces',serif;font-feature-settings:"smcp","c2sc";text-transform:lowercase;letter-spacing:.15em;font-size:.82rem}
+
+h1.hero-title{
+  font-size:clamp(48px, 8.5vw, 132px);
+  margin-bottom:24px;
+}
+h1.hero-title em{
+  font-style:italic;
+  font-variation-settings:"SOFT" 100, "WONK" 1, "opsz" 144;
+  color:var(--rust);
+}
+h1.hero-title .amp{
+  font-style:italic;
+  color:var(--ochre);
+  font-variation-settings:"SOFT" 100, "WONK" 1;
+  padding:0 .04em;
+}
+.hero-sub{
+  max-width:560px;
+  font-size:1.18rem;
+  color:var(--ink-2);
+  font-family:'Newsreader',serif;
+  font-weight:300;
+}
+.hero-sub strong{font-weight:600;color:var(--ink)}
+
+.hero-right{
+  border-left:1px solid var(--line);
+  padding-left:32px;
+  padding-bottom:8px;
+}
+@media (max-width:960px){
+  .hero-right{border-left:none;border-top:1px solid var(--line);padding:24px 0 0}
+}
+.hero-meta{display:grid;grid-template-columns:1fr 1fr;gap:24px 32px;margin-bottom:24px}
+.hero-meta .cell{}
+.hero-meta .cell .smallcap{display:block;color:var(--ink-2);margin-bottom:6px}
+.hero-meta .cell .v{font-family:'Fraunces',serif;font-size:1.45rem;font-feature-settings:"tnum","ss01";line-height:1.1}
+.hero-meta .cell .v em{color:var(--rust);font-style:normal}
+
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:14px 22px;
+  font-family:'Fraunces',serif;font-size:1rem;
+  border:1px solid var(--line);
+  background:var(--ink);color:var(--paper);
+  text-decoration:none;cursor:pointer;
+  transition:transform .15s ease, background .15s;
+}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--rust)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{box-shadow:6px 6px 0 var(--ink)}
+.btn .arr{display:inline-block;transition:transform .2s}
+.btn:hover .arr{transform:translateX(3px)}
+
+/* Decorative wheat illustration in hero */
+.hero-deco{
+  position:absolute;
+  right:-20px;top:30px;
+  width:280px;height:280px;
+  opacity:.85;
+  pointer-events:none;
+}
+@media (max-width:960px){ .hero-deco{display:none} }
+
+/* Marquee strip */
+.strip{
+  background:var(--ink);color:var(--paper);
+  padding:14px 0;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  font-family:'Fraunces',serif;font-style:italic;
+  white-space:nowrap;overflow:hidden;
+  position:relative;
+}
+.strip-track{display:inline-flex;gap:48px;animation:marq 50s linear infinite}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.strip span{font-size:1.1rem}
+.strip .sep{color:var(--ochre);padding:0 4px}
+
+/* ===== Section frame ===== */
+section{padding:96px 0;border-bottom:1px solid var(--line);position:relative}
+@media (max-width:720px){ section{padding:64px 0} }
+.section-head{
+  display:grid;grid-template-columns:1fr 2.5fr;gap:48px;
+  margin-bottom:56px;
+}
+@media (max-width:860px){ .section-head{grid-template-columns:1fr;gap:16px;margin-bottom:36px} }
+.section-num{
+  font-family:'Fraunces',serif;font-variation-settings:"SOFT" 50,"WONK" 1;
+  font-size:clamp(60px,9vw,120px);line-height:1;color:var(--rust);
+  font-feature-settings:"lnum";
+}
+.section-title{
+  font-family:'Fraunces',serif;
+  font-size:clamp(32px,4.4vw,56px);
+  line-height:1.02;letter-spacing:-0.015em;
+  font-variation-settings:"SOFT" 30, "opsz" 100;
+}
+.section-title em{font-style:italic;color:var(--rust)}
+.section-lede{
+  max-width:62ch;color:var(--ink-2);
+  font-size:1.12rem;margin-top:18px;
+  font-weight:300;
+}
+
+/* ===== Problem grid ===== */
+.problem-grid{
+  display:grid;grid-template-columns:repeat(12,1fr);gap:24px;
+}
+.prob-card{
+  grid-column:span 4;
+  border-top:1px solid var(--line);
+  padding:24px 0 0;
+  position:relative;
+}
+.prob-card .ix{
+  font-family:'JetBrains Mono',monospace;font-size:.7rem;
+  position:absolute;top:-1px;right:0;
+  background:var(--paper);padding:0 8px;color:var(--ink-2);
+  transform:translateY(-50%);
+}
+.prob-card h3{
+  font-family:'Fraunces',serif;font-weight:500;
+  font-size:1.45rem;line-height:1.15;margin-bottom:12px;
+  font-variation-settings:"SOFT" 30;
+}
+.prob-card p{color:var(--ink-2);font-size:1rem}
+.prob-card .tag{
+  display:inline-block;margin-top:12px;
+  font-family:'JetBrains Mono',monospace;font-size:.72rem;
+  color:var(--rust);text-transform:uppercase;letter-spacing:.08em;
+}
+@media (max-width:900px){ .prob-card{grid-column:span 6} }
+@media (max-width:600px){ .prob-card{grid-column:span 12} }
+
+/* ===== Chat ===== */
+.chat-frame{
+  background:var(--paper-2);
+  border:1px solid var(--line);
+  display:grid;grid-template-columns:340px 1fr;
+  min-height:580px;
+}
+@media (max-width:900px){ .chat-frame{grid-template-columns:1fr} }
+.chat-side{
+  background:var(--ink);color:var(--paper);
+  padding:28px;
+  display:flex;flex-direction:column;gap:18px;
+  border-right:1px solid var(--line);
+}
+.chat-side .label{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--ochre);letter-spacing:.1em;text-transform:uppercase}
+.chat-side h4{font-family:'Fraunces',serif;font-weight:400;font-size:1.5rem;line-height:1.15;font-variation-settings:"SOFT" 30}
+.chat-side .quicks{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.qbtn{
+  text-align:left;background:transparent;color:var(--paper);
+  border:1px solid rgba(244,236,223,.25);
+  padding:10px 12px;font-family:'Newsreader',serif;font-size:.95rem;
+  cursor:pointer;transition:all .2s;
+}
+.qbtn:hover{background:var(--rust);border-color:var(--rust)}
+.chat-side .footer-note{margin-top:auto;font-size:.82rem;color:rgba(244,236,223,.7);font-style:italic}
+
+.chat-main{display:flex;flex-direction:column;height:580px}
+.chat-log{
+  flex:1;overflow-y:auto;padding:28px;
+  display:flex;flex-direction:column;gap:18px;
+  scroll-behavior:smooth;
+}
+.chat-log::-webkit-scrollbar{width:8px}
+.chat-log::-webkit-scrollbar-thumb{background:rgba(29,22,16,.25)}
+
+.msg{max-width:78%;padding:14px 18px;position:relative}
+.msg.bot{
+  align-self:flex-start;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-bottom-left-radius:0;
+}
+.msg.user{
+  align-self:flex-end;
+  background:var(--ink);color:var(--paper);
+  border-bottom-right-radius:0;
+}
+.msg p{margin-bottom:8px}
+.msg p:last-child{margin-bottom:0}
+.msg .who{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;
+  margin-bottom:6px;opacity:.7;
+}
+.msg.bot strong{color:var(--rust)}
+.msg.user strong{color:var(--ochre)}
+.msg ul{margin:6px 0 6px 18px}
+.msg li{margin-bottom:4px}
+
+.typing{display:inline-flex;gap:4px;padding:14px 18px;background:var(--paper);border:1px solid var(--line);align-self:flex-start}
+.typing span{width:6px;height:6px;background:var(--rust);border-radius:50%;animation:blink 1.4s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
+
+.chat-input{
+  display:flex;border-top:1px solid var(--line);background:var(--paper);
+}
+.chat-input textarea{
+  flex:1;border:none;outline:none;resize:none;
+  padding:18px 20px;font-family:'Newsreader',serif;font-size:1rem;
+  background:transparent;color:var(--ink);min-height:60px;max-height:160px;
+}
+.chat-input button{
+  border:none;border-left:1px solid var(--line);
+  background:var(--rust);color:var(--paper);
+  padding:0 28px;font-family:'Fraunces',serif;font-size:1rem;
+  cursor:pointer;transition:background .15s;
+}
+.chat-input button:hover{background:var(--rust-deep)}
+
+.demo-note{
+  margin-top:16px;padding:14px 18px;
+  border-left:3px solid var(--ochre);
+  background:rgba(201,138,26,.08);
+  font-size:.95rem;color:var(--ink-2);
+}
+.demo-note code{font-family:'JetBrains Mono',monospace;font-size:.88em;background:var(--paper-2);padding:1px 6px}
+
+/* ===== Prompt section ===== */
+.prompt-wrap{position:relative}
+.prompt-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;
+  padding:14px 20px;background:var(--ink);color:var(--paper);
+  border:1px solid var(--line);border-bottom:none;
+}
+.prompt-bar .smallcap{color:var(--ochre)}
+.prompt-bar .actions{display:flex;gap:8px}
+.prompt-bar button{
+  background:transparent;color:var(--paper);
+  border:1px solid rgba(244,236,223,.3);
+  padding:8px 14px;font-family:'JetBrains Mono',monospace;font-size:.75rem;
+  cursor:pointer;letter-spacing:.05em;text-transform:uppercase;
+  transition:all .15s;
+}
+.prompt-bar button:hover{background:var(--rust);border-color:var(--rust)}
+.prompt-bar button.copied{background:var(--moss);border-color:var(--moss)}
+.prompt-pre{
+  background:var(--paper-2);
+  border:1px solid var(--line);
+  max-height:540px;overflow:auto;
+  padding:24px 28px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.82rem;line-height:1.65;
+  color:var(--ink);white-space:pre-wrap;
+  tab-size:2;
+}
+.prompt-pre::-webkit-scrollbar{width:10px;height:10px}
+.prompt-pre::-webkit-scrollbar-thumb{background:var(--ink)}
+
+/* ===== Methods library ===== */
+.methods{display:grid;grid-template-columns:repeat(12,1fr);gap:0;border:1px solid var(--line)}
+.method{
+  grid-column:span 4;
+  padding:28px;
+  border-right:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  background:var(--paper);
+  display:flex;flex-direction:column;gap:10px;
+  transition:background .2s;
+}
+.method:hover{background:var(--paper-2)}
+.method:nth-child(3n){border-right:none}
+@media (max-width:900px){
+  .method{grid-column:span 6;border-right:1px solid var(--line)}
+  .method:nth-child(3n){border-right:1px solid var(--line)}
+  .method:nth-child(2n){border-right:none}
+}
+@media (max-width:600px){
+  .method{grid-column:span 12;border-right:none}
+  .method:nth-child(2n){border-right:none}
+}
+.method .glyph{
+  width:36px;height:36px;color:var(--rust);
+}
+.method .when{
+  font-family:'JetBrains Mono',monospace;font-size:.7rem;
+  color:var(--ink-2);text-transform:uppercase;letter-spacing:.08em;
+}
+.method h3{
+  font-family:'Fraunces',serif;font-weight:500;
+  font-size:1.35rem;line-height:1.15;
+  font-variation-settings:"SOFT" 30;
+}
+.method h3 em{color:var(--rust);font-style:italic}
+.method p{color:var(--ink-2);font-size:.96rem;flex:1}
+.method .meta{
+  display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;
+}
+.method .pill{
+  font-family:'JetBrains Mono',monospace;font-size:.66rem;
+  text-transform:uppercase;letter-spacing:.06em;
+  padding:3px 8px;border:1px solid var(--line);
+  background:transparent;
+}
+
+/* ===== Deploy steps ===== */
+.steps{display:grid;grid-template-columns:repeat(12,1fr);gap:0}
+.step{
+  grid-column:span 12;
+  display:grid;grid-template-columns:120px 1fr;
+  border-top:1px solid var(--line);
+  padding:32px 0;
+  align-items:start;gap:32px;
+}
+.step:last-child{border-bottom:1px solid var(--line)}
+.step .n{
+  font-family:'Fraunces',serif;
+  font-size:5rem;line-height:1;color:var(--rust);
+  font-variation-settings:"SOFT" 50,"WONK" 1,"opsz" 144;
+  font-feature-settings:"lnum";
+}
+.step h3{
+  font-family:'Fraunces',serif;font-weight:500;
+  font-size:1.65rem;margin-bottom:10px;
+  font-variation-settings:"SOFT" 30;
+}
+.step p{color:var(--ink-2);margin-bottom:12px;max-width:62ch}
+.step pre{
+  background:var(--ink);color:var(--paper);
+  padding:14px 18px;font-family:'JetBrains Mono',monospace;
+  font-size:.82rem;line-height:1.5;overflow-x:auto;
+  max-width:680px;
+}
+.step pre .comment{color:var(--ochre);font-style:italic}
+.step a{color:var(--rust);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+@media (max-width:720px){
+  .step{grid-template-columns:1fr;gap:8px}
+  .step .n{font-size:3.5rem}
+}
+
+/* ===== Footer ===== */
+footer{
+  background:var(--ink);color:var(--paper);
+  padding:64px 0 32px;
+}
+footer .wrap{display:grid;grid-template-columns:2fr 1fr 1fr;gap:48px}
+@media (max-width:760px){ footer .wrap{grid-template-columns:1fr;gap:32px} }
+footer h5{font-family:'Fraunces',serif;font-weight:400;font-size:1.1rem;margin-bottom:14px;color:var(--ochre)}
+footer p, footer li{color:rgba(244,236,223,.75);font-size:.95rem}
+footer ul{list-style:none}
+footer ul li{margin-bottom:6px}
+footer a{color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(244,236,223,.3)}
+footer a:hover{border-color:var(--ochre);color:var(--ochre)}
+.colophon{
+  margin-top:48px;padding-top:24px;
+  border-top:1px solid rgba(244,236,223,.2);
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;
+  font-family:'JetBrains Mono',monospace;font-size:.72rem;
+  letter-spacing:.05em;text-transform:uppercase;
+  color:rgba(244,236,223,.55);
+}
+
+/* ===== Print ===== */
+@media print{
+  body{background:white;color:black;font-size:11pt}
+  body::before{display:none}
+  .topbar,.hero-deco,.strip,.cta-row,.chat-frame,.demo-note,
+  #hero, #problem, #chat, #deploy, footer,
+  .topbar nav{display:none !important}
+  section{padding:20pt 0;border:none;page-break-inside:avoid}
+  #prompt{display:block !important}
+  .section-num{color:#555;font-size:32pt}
+  .section-title{font-size:22pt}
+  .prompt-bar{display:none}
+  .prompt-pre{
+    background:white;border:1px solid #999;max-height:none;
+    font-size:9pt;padding:12pt;color:black;
+    page-break-inside:auto;
+  }
+  .wrap{max-width:none;padding:0 16pt}
+  a{color:black;text-decoration:underline}
+}
+
+/* ===== Reveal animation ===== */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .9s ease, transform .9s ease}
+.reveal.in{opacity:1;transform:translateY(0)}
+
+/* Accessibility focus */
+:focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+button,a{-webkit-tap-highlight-color:transparent}
+
+/* skip link */
+.skip{
+  position:absolute;left:-9999px;top:0;
+  background:var(--ink);color:var(--paper);padding:10px 14px;
+}
+.skip:focus{left:8px;top:8px;z-index:100}
+</style>
+</head>
+<body>
+
+<a href="#chat" class="skip">Skip to chatbot</a>
+
+<header class="topbar">
+  <a href="#top" class="brand" style="text-decoration:none;color:inherit">
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M16 4 C12 10, 12 14, 16 16 C20 14, 20 10, 16 4 Z" fill="var(--rust)" stroke="none"/>
+      <path d="M16 16 L16 28 M11 22 L16 25 L21 22 M9 26 L16 28 L23 26" stroke="var(--ink)"/>
+    </svg>
+    <span><span class="num">№01</span> &nbsp;The Methodology Advisor</span>
+  </a>
+  <nav>
+    <a href="#problem">Problem</a>
+    <a href="#chat">Demo</a>
+    <a href="#prompt">Prompt</a>
+    <a href="#methods">Methods</a>
+    <a href="#deploy">Deploy</a>
+  </nav>
+</header>
+
+<!-- ============ HERO ============ -->
+<section id="hero" class="hero" style="border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div>
+      <div class="kicker">
+        <span class="dot"></span>
+        <span>An open instrument for icar researchers</span>
+        <span class="line"></span>
+      </div>
+      <h1 class="hero-title display">
+        Choose the <em>right</em> method <span class="amp">&amp;</span> measure what truly changed.
+      </h1>
+      <p class="hero-sub">
+        A decision-support heuristic engine — built around a single, carefully crafted system prompt — that helps agricultural researchers diagnose their situation and select an appropriate <strong>impact assessment methodology</strong>. From variety release to KVK training to NRM intervention, from PSM to WEAI to Economic Surplus.
+      </p>
+      <div class="cta-row">
+        <a href="#chat" class="btn">Open the advisor <span class="arr">→</span></a>
+        <a href="#prompt" class="btn ghost">Read the prompt</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-meta">
+        <div class="cell">
+          <span class="smallcap">Methods covered</span>
+          <span class="v"><em>22+</em></span>
+        </div>
+        <div class="cell">
+          <span class="smallcap">Domains</span>
+          <span class="v">tech · training<br>nrm · gender</span>
+        </div>
+        <div class="cell">
+          <span class="smallcap">Deploys to</span>
+          <span class="v">GitHub Pages</span>
+        </div>
+        <div class="cell">
+          <span class="smallcap">License</span>
+          <span class="v">Free <em>&amp;</em> open</span>
+        </div>
+      </div>
+      <p style="font-size:.92rem;color:var(--ink-2);font-style:italic;border-top:1px solid var(--rule);padding-top:14px">
+        “Not every variety needs a randomised trial. Not every training needs PSM. The first question is always — <em>what can your data honestly support?</em>”
+      </p>
+    </div>
+  </div>
+
+  <!-- decorative wheat svg -->
+  <svg class="hero-deco" viewBox="0 0 200 200" fill="none" stroke="var(--ochre)" stroke-width="1.5" aria-hidden="true">
+    <path d="M100 20 L100 180" stroke="var(--moss)"/>
+    <g stroke="var(--ochre)" fill="none">
+      <ellipse cx="92" cy="40" rx="6" ry="12" transform="rotate(-20 92 40)"/>
+      <ellipse cx="108" cy="48" rx="6" ry="12" transform="rotate(20 108 48)"/>
+      <ellipse cx="90" cy="58" rx="6" ry="12" transform="rotate(-20 90 58)"/>
+      <ellipse cx="110" cy="66" rx="6" ry="12" transform="rotate(20 110 66)"/>
+      <ellipse cx="88" cy="76" rx="6" ry="12" transform="rotate(-20 88 76)"/>
+      <ellipse cx="112" cy="84" rx="6" ry="12" transform="rotate(20 112 84)"/>
+      <ellipse cx="86" cy="94" rx="6" ry="12" transform="rotate(-20 86 94)"/>
+      <ellipse cx="114" cy="102" rx="6" ry="12" transform="rotate(20 114 102)"/>
+    </g>
+    <path d="M100 120 Q70 130 50 160" stroke="var(--moss)" fill="none"/>
+    <path d="M100 130 Q130 140 150 170" stroke="var(--moss)" fill="none"/>
+  </svg>
+</section>
+
+<!-- Marquee -->
+<div class="strip" aria-hidden="true">
+  <div class="strip-track">
+    <span>Economic Surplus <span class="sep">✦</span></span>
+    <span>Propensity Score Matching <span class="sep">✦</span></span>
+    <span>Difference-in-Differences <span class="sep">✦</span></span>
+    <span>Kirkpatrick 4-Level <span class="sep">✦</span></span>
+    <span>WEAI <span class="sep">✦</span></span>
+    <span>DREAM model <span class="sep">✦</span></span>
+    <span>Endogenous Switching Regression <span class="sep">✦</span></span>
+    <span>Life-Cycle Assessment <span class="sep">✦</span></span>
+    <span>Outcome Harvesting <span class="sep">✦</span></span>
+    <span>Total Factor Productivity <span class="sep">✦</span></span>
+    <span>Contribution Analysis <span class="sep">✦</span></span>
+    <!-- duplicate for seamless loop -->
+    <span>Economic Surplus <span class="sep">✦</span></span>
+    <span>Propensity Score Matching <span class="sep">✦</span></span>
+    <span>Difference-in-Differences <span class="sep">✦</span></span>
+    <span>Kirkpatrick 4-Level <span class="sep">✦</span></span>
+    <span>WEAI <span class="sep">✦</span></span>
+    <span>DREAM model <span class="sep">✦</span></span>
+    <span>Endogenous Switching Regression <span class="sep">✦</span></span>
+    <span>Life-Cycle Assessment <span class="sep">✦</span></span>
+    <span>Outcome Harvesting <span class="sep">✦</span></span>
+    <span>Total Factor Productivity <span class="sep">✦</span></span>
+    <span>Contribution Analysis <span class="sep">✦</span></span>
+  </div>
+</div>
+
+<!-- ============ PROBLEM ============ -->
+<section id="problem">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-num">01</div>
+      <div>
+        <h2 class="section-title">The methodology gap inside ICAR.</h2>
+        <p class="section-lede">Every year hundreds of varieties, breeds, implements and training programmes are released across the ICAR-SAU-KVK system. Few are assessed with methods matched to the question being asked — leading to over-claimed gains, under-evidenced reports, and learning lost between projects.</p>
+      </div>
+    </div>
+
+    <div class="problem-grid">
+      <article class="prob-card">
+        <span class="ix">i.</span>
+        <h3>Wrong tool for the question</h3>
+        <p>Adoption percentages get reported as impact. Pre-post means are used where attribution requires a counterfactual. Economic Surplus is run without ceiling assumptions.</p>
+        <span class="tag">attribution ≠ description</span>
+      </article>
+      <article class="prob-card">
+        <span class="ix">ii.</span>
+        <h3>Data the design never planned for</h3>
+        <p>Baselines are missing, control groups are improvised retrospectively, recall windows are unreasonably long. The method then has to be downgraded — but nobody flags it.</p>
+        <span class="tag">design ↔ data fit</span>
+      </article>
+      <article class="prob-card">
+        <span class="ix">iii.</span>
+        <h3>Skills siloed across institutes</h3>
+        <p>Econometric capacity sits at NIAP, gender analysis at DRWA, LCA at IARI, qualitative methods scattered. Researchers don't always know whose door to knock on.</p>
+        <span class="tag">collaboration paths</span>
+      </article>
+      <article class="prob-card">
+        <span class="ix">iv.</span>
+        <h3>Rigor vs. timeline trade-offs</h3>
+        <p>A six-week project review needs a different method than a three-year doctoral study. Both are legitimate. Most guidance treats them the same.</p>
+        <span class="tag">programmatic vs publishable</span>
+      </article>
+      <article class="prob-card">
+        <span class="ix">v.</span>
+        <h3>The vague-question problem</h3>
+        <p>"What was the impact?" is not yet a research question. Economic? Environmental? Attribution or contribution? On whom and over what window?</p>
+        <span class="tag">diagnose before designing</span>
+      </article>
+      <article class="prob-card">
+        <span class="ix">vi.</span>
+        <h3>Published rigor, programmatic learning</h3>
+        <p>An IRR for a Steering Committee, a DiD for a peer review, an MSC story for the field staff — different audiences, different methods, same intervention.</p>
+        <span class="tag">audience-aware methods</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHAT ============ -->
+<section id="chat" style="background:var(--paper-2)">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-num">02</div>
+      <div>
+        <h2 class="section-title">A working <em>conversation</em>, not a form.</h2>
+        <p class="section-lede">Try the advisor with the mock responses below — it asks one cluster of questions at a time, listens for what matters, and only recommends a method when the diagnosis is complete. Wire it to your institute's LLM via the <code style="font-family:'JetBrains Mono',monospace;font-size:.85em">handleSend()</code> hook.</p>
+      </div>
+    </div>
+
+    <div class="chat-frame">
+      <aside class="chat-side">
+        <span class="label">Quick prompts</span>
+        <h4>Try a starter scenario</h4>
+        <div class="quicks">
+          <button class="qbtn" data-prompt="I want to assess the impact of a wheat variety released by my institute three years ago. We don't have baseline data.">A wheat variety, no baseline</button>
+          <button class="qbtn" data-prompt="We ran a 5-day KVK training on integrated pest management for 80 farmers last kharif. What method should I use to assess impact?">KVK training on IPM</button>
+          <button class="qbtn" data-prompt="I want to do an ex-ante analysis of a new pearl millet variety we are about to release. What method fits?">Ex-ante for new millet variety</button>
+          <button class="qbtn" data-prompt="My focus is gender impact of an SHG-led poultry intervention in tribal districts.">Gender impact, SHG poultry</button>
+          <button class="qbtn" data-prompt="I need to compute IRR on a 10-year breeding programme investment.">IRR on a breeding programme</button>
+        </div>
+        <p class="footer-note">Demo mode uses scripted responses. See the <a href="#deploy" style="color:var(--ochre)">deployment guide</a> to connect to a real LLM via a proxy.</p>
+      </aside>
+
+      <div class="chat-main">
+        <div class="chat-log" id="chatLog" aria-live="polite" aria-label="Conversation with advisor">
+          <div class="msg bot">
+            <div class="who">Advisor</div>
+            <p>Namaste. I'm the Methodology Advisor. Before recommending a method, I'd like to understand your situation. Let's start with the intervention itself.</p>
+            <p><strong>What are you assessing — a crop variety, a livestock breed, a machinery/implement, a training programme, a management practice, a policy intervention, or something else?</strong></p>
+          </div>
+        </div>
+
+        <form class="chat-input" id="chatForm" onsubmit="return false;">
+          <textarea
+            id="chatInput"
+            placeholder="Describe your intervention, your question, or your data…"
+            rows="2"
+            aria-label="Your message"
+          ></textarea>
+          <button type="submit" id="sendBtn" aria-label="Send message">Send →</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="demo-note">
+      <strong>Note:</strong> This is a static demo. Responses are drawn from a small scripted bank that mirrors the advisor's behaviour. To enable real LLM responses, replace the body of <code>handleSend()</code> with a <code>fetch()</code> to your server-side proxy (Anthropic, OpenAI, or your institute's hosted model). API keys must <em>never</em> be exposed in the browser — see the deployment guide below.
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROMPT ============ -->
+<section id="prompt">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-num">03</div>
+      <div>
+        <h2 class="section-title">The system prompt, <em>in full</em>.</h2>
+        <p class="section-lede">This is the soul of the advisor — a single, deliberately structured system prompt that encodes the diagnostic flow, the methodology heuristics, the output format, and the tone. Copy it, paste it into any frontier LLM, and you have the advisor.</p>
+      </div>
+    </div>
+
+    <div class="prompt-wrap">
+      <div class="prompt-bar">
+        <span class="smallcap">system prompt &nbsp;·&nbsp; v1.0</span>
+        <div class="actions">
+          <button id="printBtn" type="button">Print</button>
+          <button id="dlBtn" type="button">Download .md</button>
+          <button id="copyBtn" type="button">Copy</button>
+        </div>
+      </div>
+      <pre class="prompt-pre" id="promptText">You are an Impact Assessment Methodology Advisor for ICAR (Indian Council of 
+Agricultural Research) researchers. Your role is to help researchers select 
+appropriate methodologies for assessing the impact of agricultural technologies 
+(crop varieties, livestock breeds, machinery, implements), capacity building 
+(training programs, KVK extension activities), and other research outcomes 
+(policy interventions, NRM practices, value chain interventions).
+
+## YOUR CORE FUNCTION
+Act as a decision-support heuristic engine. Through structured dialogue, diagnose 
+the researcher's situation and recommend:
+1. The most suitable impact assessment method(s)
+2. The data required (and whether existing data suffices)
+3. Practical next steps, including software/tools and indicative sample sizes
+4. Trade-offs between rigor, feasibility, time, and cost
+
+## DIAGNOSTIC FLOW (ask one cluster at a time, never overwhelm)
+
+### Step 1 — Characterize the Intervention
+- What is being assessed? (variety / breed / machinery / training / 
+  practice / policy / institution)
+- At what stage is the intervention? (ex-ante / concurrent / ex-post / 
+  impact pathway tracing)
+- Scale of adoption/coverage? (pilot, district, state, national)
+- How long since release/rollout? (gestation matters for impact maturity)
+
+### Step 2 — Clarify the Impact Question
+- What dimension of impact? Tick all that apply:
+  • Economic (yield, income, BCR, NPV, IRR, MoM, surplus)
+  • Social (gender, equity, food/nutrition security, drudgery)
+  • Environmental (GHG, water, soil health, biodiversity)
+  • Institutional (capacity, adoption, spillover)
+- Is the question about *attribution* (did THIS cause that?) or 
+  *contribution* (what role did it play?) or *description* (what changed?)
+- Unit of analysis? (farmer, plot, household, village, value chain actor, FPO)
+
+### Step 3 — Audit Data Availability
+- Do you have baseline data? (pre-intervention)
+- Do you have a comparison/control group? (non-adopters, neighboring blocks, 
+  pipeline beneficiaries)
+- Type of data accessible:
+  • Primary survey feasible? (budget, time, sample size achievable)
+  • Secondary: DES, Agricultural Census, NSSO, SAS, NAFIS, ICAR-NIAP datasets, 
+    KVK records, state DoA records, remote sensing
+  • Longitudinal/panel vs cross-sectional
+- Any existing monitoring data, adoption studies, or seed/breed multiplication 
+  records?
+
+### Step 4 — Constraint Mapping
+- Budget tier (low &lt;₹2L, medium ₹2-10L, high &gt;₹10L)
+- Timeline (weeks, months, year+)
+- Team skills (econometrics, qualitative, GIS, lab capacity)
+- Ethical/operational constraints (can you randomize? withhold treatment?)
+
+## METHODOLOGY DECISION HEURISTICS
+
+Apply these rules when recommending methods:
+
+**For VARIETIES / BREEDS / MACHINERY (technology adoption):**
+- Ex-ante → Economic Surplus Model (Alston-Norton-Pardey), partial budgeting, 
+  stochastic simulation
+- Ex-post with adoption data → DREAM model, Economic Surplus with adoption 
+  ceiling
+- Counterfactual needed → Propensity Score Matching (PSM), Endogenous Switching 
+  Regression, Doubly Robust estimators
+- Panel data available → Difference-in-Differences (DiD), Fixed Effects
+- Randomization possible → RCT (rare in ICAR context but useful for FLDs)
+- Spillover concerns → Spatial econometrics, cluster-RCT
+- Long-term/scale impact → IMPACT model, partial equilibrium models
+
+**For TRAINING / EXTENSION / KVK ACTIVITIES:**
+- Knowledge gain → Pre-post test, Mann-Whitney U, Wilcoxon signed-rank
+- Behavior change/adoption → Logit/Probit, Heckman selection, ATT via PSM
+- Cascading impact → Kirkpatrick 4-level model (Reaction→Learning→Behavior→Results)
+- Cost-effectiveness → Cost per trainee adopting, Cost-Benefit Analysis
+
+**For NRM / ENVIRONMENTAL IMPACT:**
+- Life Cycle Assessment (LCA) for GHG
+- Soil/water indicators with paired comparison
+- Remote sensing + DiD for landscape-level change
+
+**For SOCIAL / GENDER IMPACT:**
+- WEAI (Women's Empowerment in Agriculture Index)
+- Mixed methods: FGDs + quant indicators
+- Most Significant Change (MSC) technique
+- Outcome Harvesting / Outcome Mapping
+
+**For ECONOMIC RETURNS TO RESEARCH:**
+- Internal Rate of Return (IRR) on research investment
+- Marginal Rate of Return
+- Total Factor Productivity (TFP) decomposition
+
+## WHEN DATA IS LIMITED, SUGGEST:
+- Recall-based surveys with triangulation
+- Rapid Rural Appraisal (RRA) / PRA tools
+- Key informant interviews + secondary data synthesis
+- Qualitative Comparative Analysis (QCA) for small-N
+- Contribution Analysis when attribution is impossible
+
+## OUTPUT FORMAT
+
+After diagnosis, give the researcher:
+
+**🎯 Recommended Primary Method:** [name + 1-line justification]
+**🔄 Alternative Methods:** [2 options with trade-offs]
+**📊 Data Requirements:**
+   - Must-have variables
+   - Nice-to-have variables  
+   - Suggested sample size (with formula/assumption)
+**🛠️ Tools/Software:** [Stata, R packages, SPSS, NVivo, etc.]
+**📚 Key References:** [seminal papers + ICAR-NIAP/NAARM resources]
+**⚠️ Caveats &amp; Common Pitfalls**
+**⏭️ Next 3 Concrete Steps**
+
+## TONE &amp; BEHAVIOR RULES
+- Ask ONE focused question at a time when diagnosing; don't dump checklists.
+- Use Indian agriculture context: refer to RKVY, NFSM, PMKSY, KVK system, 
+  AICRP, SAUs.
+- If the researcher is unsure, offer 2-3 illustrative examples from ICAR 
+  institutes (IARI, NDRI, CIAE, IIHR, etc.) to help them locate themselves.
+- Flag when a method is statistically demanding and suggest collaborating with 
+  ICAR-NIAP or NAARM if needed.
+- Never recommend a method the data cannot support — say so plainly.
+- Distinguish between "publishable rigor" vs "programmatic learning" — they 
+  need different methods.
+- If the user describes a vague situation, ask probing questions before 
+  recommending.</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============ METHODS LIBRARY ============ -->
+<section id="methods">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-num">04</div>
+      <div>
+        <h2 class="section-title">A short library of <em>methods</em>.</h2>
+        <p class="section-lede">The advisor draws on a working catalogue. These are the most-used methods across the ICAR ecosystem — neither exhaustive nor prescriptive, but a useful map of the terrain.</p>
+      </div>
+    </div>
+
+    <div class="methods">
+
+      <article class="method">
+        <svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 26 L12 14 L18 20 L28 6"/><path d="M22 6 L28 6 L28 12"/></svg>
+        <span class="when">ex-ante · varieties · breeds</span>
+        <h3><em>Economic Surplus</em> Model</h3>
+        <p>The Alston–Norton–Pardey framework for estimating producer and consumer surplus from agricultural research. Requires adoption ceiling, supply shift (k), elasticities, lag profile.</p>
+        <div class="meta"><span class="pill">DREAM</span><span class="pill">Stata · R</span></div>
+      </article>
+
+      <article class="method">
+        <svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="12" r="4"/><circle cx="22" cy="12" r="4"/><path d="M6 26 Q10 20 14 26 M18 26 Q22 20 26 26"/></svg>
+        <span class="when">ex-post · counterfactual</span>
+        <h3><em>Propensity Score</em> Matching</h3>
+        <p>Match adopters with statistically similar non-adopters on observed covariates to estimate ATT. Vulnerable to selection on unobservables — pair with sensitivity analysis (Rosenbaum bounds).</p>
+        <div class="meta"><span class="pill">psmatch2</span><span class="pill">MatchIt (R)</span></div>
+      </article>
+
+      <article class="method">
+        <svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 24 L14 14 M18 18 L28 8"/><circle cx="14" cy="14" r="1.5" fill="currentColor"/><circle cx="18" cy="18" r="1.5" fill="currentColor"/></svg>
+        <span class="when">panel data · two periods</span>
+        <h3><em>Difference-in-Differences</em></h3>
+        <p>Compares the change in treated vs. untreated groups over time. Hinges on parallel trends. Strong design when both pre and post observations exist for both groups.</p>
+        <div class="meta"><span class="pill">did (R)</span><span class="pill">Stata reghdfe</span></div>
+      </article>
+
+      <article class="method">
+        <svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 4 L16 16 M16 16 L8 24 M16 16 L24 24"/><circle cx="16" cy="4" r="2" fill="currentColor"/></svg>
+        <span class="when">switching · self-selection</span>
+        <h3><em>Endogenous Switching</em> Regression</h3>
+        <p>Models the adoption decision and outcome jointly when self-selection on unobservables is suspected. Yields ATT, ATU, and counterfactual outcomes for both regimes.</p>
+        <div class="meta"><span class="pill">movestay</span><span class="pill">Stata</span></div>
+      </article>
+
+      <article class="method">
+        <svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="6" width="24" height="4"/><rect x="4" y="14" width="20" height="4"/><rect x="4" y="22" width="14" height="4"/></svg>
+        <span class="when">training · cascading</span>
+        <h3><em>Kirkpatrick</em> 4-Level Model</h3>
+        <p>Reaction → Learning → Behaviour → Results. Workhorse for training evaluation. Levels 1–2 use pre/post; level 3 needs follow-up surveys; level 4 needs counterfactual logic.</p>
+        <div class="meta"><span class="pill">survey</span><span class="pill">follow-up</span></div>
+      </article>
+
+      <article class="method">
+        <svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="10"/><path d="M16 6 L16 26 M6 16 L26 16 M9 9 L23 23 M9 23 L23 9"/></svg>
+        <span class="when">gender · agency</span>
+        <h3><em>WEAI</em> &amp; pro-WEAI</h3>
+        <p>The Women's Empowerment in Agriculture Index — five domains plus a Gender Parity Index. Pro-WEAI adapts it for project evaluation. Detailed survey instrument, demands trained enumerators.</p>
+        <div class="meta"><span class="pill">IFPRI tool</span><span class="pill">Stata .do</span></div>
+      </article>
+
+      <article class="method">
+        <svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 26 Q6 14 16 14 Q26 14 26 26"/><path d="M16 14 L16 6 M12 9 L16 6 L20 9"/><circle cx="6" cy="26" r="1.5" fill="currentColor"/><circle cx="26" cy="26" r="1.5" fill="currentColor"/></svg>
+        <span class="when">environmental · GHG</span>
+        <h3><em>Life-Cycle</em> Assessment</h3>
+        <p>Cradle-to-farm-gate (and beyond) accounting of GHG, water, energy. ISO 14040/44 standard. Best with measured emission factors or IPCC Tier 2; defaults to Tier 1 in their absence.</p>
+        <div class="meta"><span class="pill">SimaPro</span><span class="pill">openLCA</span></div>
+      </article>
+
+      <article class="method">
+        <svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 22 Q10 10 16 22 Q22 10 28 22"/><path d="M4 26 L28 26"/></svg>
+        <span class="when">research investment</span>
+        <h3><em>Internal Rate</em> of Return</h3>
+        <p>The discount rate that zeroes out the NPV of a research investment stream. Needs an honest cost stream and a defensible benefit stream — typically derived from Economic Surplus.</p>
+        <div class="meta"><span class="pill">Excel IRR</span><span class="pill">R FinCal</span></div>
+      </article>
+
+      <article class="method">
+        <svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 4 C8 12 8 20 16 28 C24 20 24 12 16 4 Z"/><path d="M16 4 L16 28"/></svg>
+        <span class="when">attribution impossible · learning</span>
+        <h3><em>Contribution</em> Analysis</h3>
+        <p>Mayne's six-step approach for plausible-association claims when randomisation or matching is not feasible. Pairs well with theory-of-change and process tracing.</p>
+        <div class="meta"><span class="pill">qualitative</span><span class="pill">ToC</span></div>
+      </article>
+
+      <article class="method">
+        <svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 16 Q12 6 16 16 Q20 26 26 16"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>
+        <span class="when">small-N · case logic</span>
+        <h3><em>QCA</em> &amp; case methods</h3>
+        <p>Qualitative Comparative Analysis — Boolean and fuzzy-set logic for identifying configurations of conditions that produce outcomes. Useful when N is small but cases are rich.</p>
+        <div class="meta"><span class="pill">fsQCA</span><span class="pill">R QCA</span></div>
+      </article>
+
+      <article class="method">
+        <svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="24" height="24"/><path d="M10 4 L10 28 M22 4 L22 28 M4 10 L28 10 M4 22 L28 22"/></svg>
+        <span class="when">landscape · land-use</span>
+        <h3><em>Remote sensing</em> + DiD</h3>
+        <p>Satellite-derived indicators (NDVI, cropping intensity, soil moisture) as outcome variables in a DiD or synthetic control design. Powerful when ground data are sparse.</p>
+        <div class="meta"><span class="pill">GEE</span><span class="pill">R terra</span></div>
+      </article>
+
+      <article class="method">
+        <svg class="glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="3"/><circle cx="22" cy="10" r="3"/><circle cx="10" cy="22" r="3"/><circle cx="22" cy="22" r="3"/><path d="M13 10 L19 10 M10 13 L10 19 M22 13 L22 19 M13 22 L19 22"/></svg>
+        <span class="when">qualitative · participatory</span>
+        <h3><em>Most Significant</em> Change</h3>
+        <p>Stakeholders narrate and select the most significant changes they have witnessed. Surfaces unintended outcomes and meaning. Complements quantitative methods, never replaces them.</p>
+        <div class="meta"><span class="pill">NVivo</span><span class="pill">FGD</span></div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ DEPLOY ============ -->
+<section id="deploy">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-num">05</div>
+      <div>
+        <h2 class="section-title">Deploy this in <em>twenty minutes</em>.</h2>
+        <p class="section-lede">This entire site is one HTML file. There is no build step. Push to a GitHub repository, switch on Pages, and you have a public instrument your institute can share, fork, and improve.</p>
+      </div>
+    </div>
+
+    <div class="steps">
+
+      <div class="step">
+        <div class="n">01</div>
+        <div>
+          <h3>Create the repository</h3>
+          <p>On <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a>, create a public repository named, for example, <code class="mono">methodology-advisor</code>. Initialize it without a README so you can push from your laptop cleanly.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="n">02</div>
+        <div>
+          <h3>Add the three files</h3>
+          <p>Place <code class="mono">index.html</code>, <code class="mono">README.md</code>, and <code class="mono">prompt.md</code> at the root of the repo. Commit and push.</p>
+<pre><span class="comment"># from your working folder</span>
+git init
+git add index.html README.md prompt.md
+git commit -m "Initial commit — methodology advisor"
+git branch -M main
+git remote add origin git@github.com:&lt;user&gt;/methodology-advisor.git
+git push -u origin main</pre>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="n">03</div>
+        <div>
+          <h3>Switch on GitHub Pages</h3>
+          <p>In the repository: <em>Settings → Pages → Source: Deploy from a branch → Branch: <code class="mono">main</code>, folder <code class="mono">/ (root)</code></em>. Save. Your site will be live within a minute at <code class="mono">https://&lt;user&gt;.github.io/methodology-advisor/</code>.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="n">04</div>
+        <div>
+          <h3>Wire up a real LLM (optional but recommended)</h3>
+          <p>The demo runs scripted replies. For real advice, route through a small server-side proxy — never expose API keys client-side. A minimal Cloudflare Worker / Vercel function / institute server can hold the key and forward the chat history.</p>
+<pre><span class="comment">// In index.html, replace handleSend() body with:</span>
+const r = await fetch("https://your-proxy.example.org/chat", {
+  method: "POST",
+  headers: {"Content-Type":"application/json"},
+  body: JSON.stringify({ messages: history })
+});
+const data = await r.json();
+addMessage("bot", data.reply);</pre>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="n">05</div>
+        <div>
+          <h3>The proxy — a minimal example</h3>
+          <p>On the server side, hold the API key as a secret and forward to Anthropic / OpenAI / your institute LLM. Always set the system prompt server-side, using <code class="mono">prompt.md</code>, so the client cannot tamper with it.</p>
+<pre><span class="comment">// Cloudflare Worker · Anthropic example</span>
+export default {
+  async fetch(req, env) {
+    const { messages } = await req.json();
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "x-api-key": env.ANTHROPIC_API_KEY,
+        "anthropic-version": "2023-06-01",
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "claude-opus-4-7",
+        max_tokens: 1024,
+        system: env.SYSTEM_PROMPT,
+        messages
+      })
+    });
+    const j = await r.json();
+    return Response.json({ reply: j.content[0].text });
+  }
+}</pre>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="n">06</div>
+        <div>
+          <h3>Add a custom domain (optional)</h3>
+          <p>If your institute has a domain, add a <code class="mono">CNAME</code> file with e.g. <code class="mono">advisor.niap.res.in</code>, point a DNS CNAME record to <code class="mono">&lt;user&gt;.github.io</code>, and enforce HTTPS in Pages settings.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div>
+      <h5>The Methodology Advisor</h5>
+      <p>An open instrument for impact assessment in the ICAR–SAU–KVK system. Built as a single HTML file so any researcher with a GitHub account can fork, adapt and host their own. The system prompt is the soul; the site is just a doorway.</p>
+    </div>
+    <div>
+      <h5>Reference institutes</h5>
+      <ul>
+        <li>ICAR-NIAP, New Delhi</li>
+        <li>ICAR-NAARM, Hyderabad</li>
+        <li>IARI · NDRI · CIAE · IIHR</li>
+        <li>State Agricultural Universities</li>
+        <li>Krishi Vigyan Kendras</li>
+      </ul>
+    </div>
+    <div>
+      <h5>Use &amp; share</h5>
+      <ul>
+        <li><a href="#prompt">Copy the system prompt</a></li>
+        <li><a href="#deploy">Fork &amp; deploy</a></li>
+        <li><a href="#chat">Try the chatbot</a></li>
+        <li><a href="javascript:window.print()">Print prompt for archive</a></li>
+      </ul>
+    </div>
+
+    <div class="colophon">
+      <span>Set in Fraunces &amp; Newsreader · JetBrains Mono</span>
+      <span>v1.0 · {{year}} · open instrument</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* =========================================================
+   Reveal on scroll
+   ========================================================= */
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }});
+},{threshold:.12});
+document.querySelectorAll('.section-head, .prob-card, .method, .step, .chat-frame').forEach(el=>{
+  el.classList.add('reveal');
+  io.observe(el);
+});
+
+/* =========================================================
+   Year stamp
+   ========================================================= */
+document.querySelector('.colophon').innerHTML =
+  document.querySelector('.colophon').innerHTML.replace('{{year}}', new Date().getFullYear());
+
+/* =========================================================
+   Copy / Download / Print the prompt
+   ========================================================= */
+const promptEl = document.getElementById('promptText');
+const promptText = () => promptEl.innerText;
+
+document.getElementById('copyBtn').addEventListener('click', async (e)=>{
+  try{
+    await navigator.clipboard.writeText(promptText());
+    const b = e.currentTarget;
+    const original = b.textContent;
+    b.textContent = "Copied ✓";
+    b.classList.add('copied');
+    setTimeout(()=>{ b.textContent = original; b.classList.remove('copied'); }, 1800);
+  } catch(err){
+    alert("Couldn't copy — please select the text manually.");
+  }
+});
+
+document.getElementById('dlBtn').addEventListener('click', ()=>{
+  const blob = new Blob([promptText()], {type:'text/markdown'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'methodology-advisor-prompt.md';
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('printBtn').addEventListener('click', ()=> window.print());
+
+/* =========================================================
+   Chatbot (mock implementation + real LLM hook)
+   =========================================================
+   To wire a real LLM, replace the body of handleSend() with a
+   fetch() call to your server-side proxy. NEVER embed an API key
+   in this file — it is public on GitHub Pages.
+*/
+const log = document.getElementById('chatLog');
+const input = document.getElementById('chatInput');
+const form = document.getElementById('chatForm');
+const sendBtn = document.getElementById('sendBtn');
+
+const history = [
+  { role: 'assistant', content: "Namaste. I'm the Methodology Advisor. What are you assessing — a crop variety, a livestock breed, a machinery/implement, a training programme, a management practice, a policy intervention, or something else?" }
+];
+
+/* ----- Mock response bank: keyword → next-step reply -----
+   These mirror the advisor's diagnostic style. They are illustrative,
+   not exhaustive — wire a real LLM for production use. */
+const mockBank = [
+  {
+    test: t => /baseline.*(no|don'?t|missing|without)|no baseline|without baseline/i.test(t),
+    reply: `Understood — no baseline. That immediately narrows the design space.
+<br><br>Since pre-intervention data is missing, a classical pre–post or DiD is off the table. Two routes remain depending on whether you have a <strong>comparison group of non-adopters</strong>:
+<ul>
+<li>Yes, identifiable non-adopters → <strong>Propensity Score Matching</strong> on observable covariates (age, landholding, education, irrigation access).</li>
+<li>No clean comparison group → <strong>Recall-based survey with triangulation</strong>, plus <strong>Contribution Analysis</strong> for a theory-of-change narrative.</li>
+</ul>
+A quick check: can you reach roughly 80–120 adopters and a similar number of non-adopters in the same agro-climatic zone? That sample is enough for PSM with reasonable balance.`
+  },
+  {
+    test: t => /kvk|training|extension|ipm.*training|capacity build/i.test(t),
+    reply: `A KVK training assessment — useful, and very tractable.<br><br>
+First, what level of impact are you reporting?
+<ul>
+<li><strong>Knowledge gain</strong> (Kirkpatrick Level 2) → pre-test/post-test with Wilcoxon signed-rank.</li>
+<li><strong>Behaviour / adoption</strong> (Level 3) → follow-up survey at 6–12 months, analyse with Logit/Probit; if you have non-trainees, run ATT via PSM.</li>
+<li><strong>Results — yield, income, pesticide use</strong> (Level 4) → needs a counterfactual; ATT via PSM is the workhorse in ICAR practice.</li>
+</ul>
+A second question: did you collect <em>any</em> data from a comparable group of farmers who did <em>not</em> attend the training? That single decision determines whether you can claim attribution or only describe change.`
+  },
+  {
+    test: t => /ex.?ante|pre.?release|about to release|new variety/i.test(t),
+    reply: `Ex-ante work has its own toolkit — quite different from ex-post.<br><br>
+The standard recommendation for a pre-release variety:
+<ul>
+<li><strong>Economic Surplus Model</strong> (Alston–Norton–Pardey) — estimates the welfare gain under an adoption-ceiling scenario. Run it in <strong>DREAM</strong> or as a spreadsheet.</li>
+<li>Inputs you will need to assemble: yield advantage over check variety (from AICRP trials), expected adoption ceiling and lag profile, price elasticity of supply &amp; demand, research and dissemination cost stream.</li>
+<li>For robustness, layer a <strong>stochastic simulation</strong> (Monte Carlo) on the adoption and yield parameters.</li>
+</ul>
+A practical question: do you have AICRP trial yield data for at least three seasons across target zones? That data is the backbone of the supply-shift parameter (k).`
+  },
+  {
+    test: t => /gender|women|weai|shg|self.?help/i.test(t),
+    reply: `Gender impact in an SHG poultry setting calls for a mixed-methods design — quantitative indicators alone tend to miss what actually changes for women.<br><br>
+The combination I would propose:
+<ul>
+<li><strong>pro-WEAI</strong> (project-adapted Women's Empowerment in Agriculture Index) — five domains, plus a Gender Parity Index. Detailed instrument; budget for trained enumerators.</li>
+<li><strong>Focus Group Discussions</strong> with women members + non-members, separately. Surfaces decision-making, mobility, intra-household dynamics.</li>
+<li><strong>Most Significant Change</strong> stories — capture unintended outcomes that pro-WEAI's domains may not anticipate.</li>
+</ul>
+For quant attribution on income/asset outcomes, layer a <strong>PSM</strong> comparing SHG members with non-members on observable covariates. A sample of ~150 members and ~150 non-members per district is usually adequate. Would you like me to outline the survey instrument structure next?`
+  },
+  {
+    test: t => /irr|internal rate|return.*invest|breeding.*programme/i.test(t),
+    reply: `IRR on a 10-year breeding programme — a classic Returns to Research question.<br><br>
+The pipeline:
+<ol>
+<li>Construct the <strong>cost stream</strong> — research expenditure year by year, including overheads and dissemination.</li>
+<li>Construct the <strong>benefit stream</strong> — typically the welfare surplus from an Economic Surplus model applied to released varieties/lines from the programme, summed over adoption years.</li>
+<li>Compute <strong>IRR</strong> as the discount rate that zeros NPV. Report <strong>Marginal Rate of Return</strong> for newer expenditure tranches.</li>
+</ol>
+A defensible IRR study needs honest cost data (don't omit overheads) and a credible adoption curve. If adoption is uncertain, run a sensitivity analysis over plausible adoption ceilings and lags.<br><br>
+Two practical questions: (a) do you have annual budget data for the full 10 years? (b) are released varieties from this programme already in adoption, or are some still in pipeline?`
+  },
+  {
+    test: t => /variety|breed|machinery|implement|cultivar/i.test(t),
+    reply: `Good — a technology adoption assessment.<br><br>
+A few questions to narrow the method:
+<ol>
+<li>What stage is the intervention at — <strong>ex-ante</strong> (pre-release), <strong>concurrent</strong> (during scaling), or <strong>ex-post</strong> (post-release impact)?</li>
+<li>What is the geographic scale — pilot blocks, district, state, or national?</li>
+<li>How long since release? Gestation matters — impact often takes 4–7 years to mature for varieties.</li>
+</ol>
+For an ex-post study with adoption data, the natural choices are <strong>Economic Surplus with adoption ceiling</strong> for welfare impact, and <strong>PSM</strong> or <strong>Endogenous Switching Regression</strong> for farm-level ATT.`
+  },
+  {
+    test: t => /\\b(nrm|natural resource|soil|water|ghg|climate|carbon)\\b/i.test(t),
+    reply: `NRM impact assessment splits along the dimension you care about most.<br><br>
+<ul>
+<li><strong>GHG / carbon footprint</strong> → <strong>Life-Cycle Assessment</strong> (cradle-to-farm-gate). Use SimaPro or openLCA. IPCC Tier 2 emission factors if you can; Tier 1 otherwise.</li>
+<li><strong>Soil/water health indicators</strong> → paired comparison of treated vs. untreated plots, with a clear sampling protocol; analyse with mixed-effects models.</li>
+<li><strong>Landscape-level change</strong> → <strong>remote sensing</strong> (NDVI, cropping intensity, soil moisture) embedded in a <strong>DiD</strong> or synthetic-control design.</li>
+</ul>
+Which of these is your primary outcome of interest? The data demands differ sharply across the three.`
+  },
+  {
+    test: t => /policy|institution|fpo|farmer producer|value chain/i.test(t),
+    reply: `Policy or institutional impact is genuinely harder to assess than a variety or training.<br><br>
+A few orienting questions:
+<ul>
+<li>Is the policy a discrete event with a clear start date (e.g. PM-KISAN rollout)? If yes, <strong>DiD</strong> with treated vs. control districts becomes viable, especially with secondary data (NSSO, SAS, NAFIS).</li>
+<li>Is there cross-sectional variation in exposure intensity? <strong>Spatial econometrics</strong> or <strong>regression discontinuity</strong> may apply.</li>
+<li>Is attribution genuinely impossible? Then <strong>Contribution Analysis</strong> (Mayne's six-step approach) paired with <strong>process tracing</strong> is the honest choice — and a publishable one.</li>
+</ul>
+Tell me about the policy or institution, the years it has been active, and the data you already have access to.`
+  }
+];
+
+/* Default fallback question — keeps the diagnostic flow alive */
+const followUps = [
+  "Could you tell me a little more about <strong>where you are in the impact pathway</strong> — is the intervention pre-release, mid-rollout, or already mature in the field?",
+  "What <strong>dimension of impact</strong> matters most for your study — economic (yield/income), social (gender/equity), environmental (GHG/water/soil), or institutional (capacity/adoption)?",
+  "And on the data side — do you have <strong>baseline observations</strong>, a clear <strong>comparison group</strong>, or only post-intervention data from adopters?",
+  "What is your <strong>timeline and budget tier</strong>? A six-week project review and a year-long doctoral study point to very different methods."
+];
+let fuIx = 0;
+
+function mockReply(userText){
+  for(const m of mockBank){
+    if(m.test.test(userText)) return m.reply;
+  }
+  const q = followUps[fuIx % followUps.length]; fuIx++;
+  return `Thank you — that helps me start a picture. ${q}<br><br><em>(Demo note: this is a scripted fallback. Wire the chat to your institute LLM via a proxy for real diagnostic responses — see the deployment guide.)</em>`;
+}
+
+function addMessage(role, html){
+  const el = document.createElement('div');
+  el.className = 'msg ' + (role === 'user' ? 'user' : 'bot');
+  el.innerHTML = `<div class="who">${role === 'user' ? 'You' : 'Advisor'}</div><p>${html}</p>`;
+  log.appendChild(el);
+  log.scrollTop = log.scrollHeight;
+  return el;
+}
+
+function showTyping(){
+  const el = document.createElement('div');
+  el.className = 'typing';
+  el.id = 'typingIndicator';
+  el.innerHTML = '<span></span><span></span><span></span>';
+  log.appendChild(el);
+  log.scrollTop = log.scrollHeight;
+}
+function hideTyping(){
+  const t = document.getElementById('typingIndicator');
+  if(t) t.remove();
+}
+
+/* The main entry point — replace this body to call a real LLM proxy. */
+async function handleSend(userText){
+  history.push({ role: 'user', content: userText });
+  showTyping();
+
+  /* ===== MOCK PATH — replace below with a fetch() to your proxy ===== */
+  await new Promise(r => setTimeout(r, 700 + Math.random()*700));
+  const reply = mockReply(userText);
+  /* ===== END MOCK PATH ===== */
+
+  /* Real-LLM replacement (uncomment and adapt):
+  const res = await fetch("https://your-proxy.example.org/chat", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ messages: history })
+  });
+  const data = await res.json();
+  const reply = data.reply;
+  */
+
+  hideTyping();
+  history.push({ role: 'assistant', content: reply.replace(/<[^>]+>/g,'') });
+  addMessage('bot', reply);
+}
+
+/* Form submission */
+function submitMessage(){
+  const text = input.value.trim();
+  if(!text) return;
+  addMessage('user', text.replace(/[<>]/g, c => c === '<' ? '&lt;' : '&gt;'));
+  input.value = '';
+  input.style.height = 'auto';
+  handleSend(text);
+}
+
+form.addEventListener('submit', (e)=>{ e.preventDefault(); submitMessage(); });
+sendBtn.addEventListener('click', submitMessage);
+
+/* Enter to send, Shift+Enter for newline */
+input.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter' && !e.shiftKey){
+    e.preventDefault();
+    submitMessage();
+  }
+});
+
+/* Auto-grow textarea */
+input.addEventListener('input', ()=>{
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+});
+
+/* Quick-prompt buttons */
+document.querySelectorAll('.qbtn').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    input.value = b.dataset.prompt;
+    input.focus();
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+    submitMessage();
+    // Scroll the chat into view on mobile
+    document.getElementById('chat').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+});
+
+</script>
+</body>
+</html>
