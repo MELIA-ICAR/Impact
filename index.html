@@ -339,37 +339,6 @@ section{padding:96px 0;border-bottom:1px solid var(--line);position:relative}
 }
 .demo-note code{font-family:'JetBrains Mono',monospace;font-size:.88em;background:var(--paper-2);padding:1px 6px}
 
-/* ===== Prompt section ===== */
-.prompt-wrap{position:relative}
-.prompt-bar{
-  display:flex;justify-content:space-between;align-items:center;gap:16px;
-  padding:14px 20px;background:var(--ink);color:var(--paper);
-  border:1px solid var(--line);border-bottom:none;
-}
-.prompt-bar .smallcap{color:var(--ochre)}
-.prompt-bar .actions{display:flex;gap:8px}
-.prompt-bar button{
-  background:transparent;color:var(--paper);
-  border:1px solid rgba(244,236,223,.3);
-  padding:8px 14px;font-family:'JetBrains Mono',monospace;font-size:.75rem;
-  cursor:pointer;letter-spacing:.05em;text-transform:uppercase;
-  transition:all .15s;
-}
-.prompt-bar button:hover{background:var(--rust);border-color:var(--rust)}
-.prompt-bar button.copied{background:var(--moss);border-color:var(--moss)}
-.prompt-pre{
-  background:var(--paper-2);
-  border:1px solid var(--line);
-  max-height:540px;overflow:auto;
-  padding:24px 28px;
-  font-family:'JetBrains Mono',monospace;
-  font-size:.82rem;line-height:1.65;
-  color:var(--ink);white-space:pre-wrap;
-  tab-size:2;
-}
-.prompt-pre::-webkit-scrollbar{width:10px;height:10px}
-.prompt-pre::-webkit-scrollbar-thumb{background:var(--ink)}
-
 /* ===== Methods library ===== */
 .methods{display:grid;grid-template-columns:repeat(12,1fr);gap:0;border:1px solid var(--line)}
 .method{
@@ -416,41 +385,6 @@ section{padding:96px 0;border-bottom:1px solid var(--line);position:relative}
   background:transparent;
 }
 
-/* ===== Deploy steps ===== */
-.steps{display:grid;grid-template-columns:repeat(12,1fr);gap:0}
-.step{
-  grid-column:span 12;
-  display:grid;grid-template-columns:120px 1fr;
-  border-top:1px solid var(--line);
-  padding:32px 0;
-  align-items:start;gap:32px;
-}
-.step:last-child{border-bottom:1px solid var(--line)}
-.step .n{
-  font-family:'Fraunces',serif;
-  font-size:5rem;line-height:1;color:var(--rust);
-  font-variation-settings:"SOFT" 50,"WONK" 1,"opsz" 144;
-  font-feature-settings:"lnum";
-}
-.step h3{
-  font-family:'Fraunces',serif;font-weight:500;
-  font-size:1.65rem;margin-bottom:10px;
-  font-variation-settings:"SOFT" 30;
-}
-.step p{color:var(--ink-2);margin-bottom:12px;max-width:62ch}
-.step pre{
-  background:var(--ink);color:var(--paper);
-  padding:14px 18px;font-family:'JetBrains Mono',monospace;
-  font-size:.82rem;line-height:1.5;overflow-x:auto;
-  max-width:680px;
-}
-.step pre .comment{color:var(--ochre);font-style:italic}
-.step a{color:var(--rust);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
-@media (max-width:720px){
-  .step{grid-template-columns:1fr;gap:8px}
-  .step .n{font-size:3.5rem}
-}
-
 /* ===== Footer ===== */
 footer{
   background:var(--ink);color:var(--paper);
@@ -477,19 +411,10 @@ footer a:hover{border-color:var(--ochre);color:var(--ochre)}
 @media print{
   body{background:white;color:black;font-size:11pt}
   body::before{display:none}
-  .topbar,.hero-deco,.strip,.cta-row,.chat-frame,.demo-note,
-  #hero, #problem, #chat, #deploy, footer,
-  .topbar nav{display:none !important}
+  .topbar,.hero-deco,.strip,.cta-row,.chat-frame,.demo-note{display:none !important}
   section{padding:20pt 0;border:none;page-break-inside:avoid}
-  #prompt{display:block !important}
   .section-num{color:#555;font-size:32pt}
   .section-title{font-size:22pt}
-  .prompt-bar{display:none}
-  .prompt-pre{
-    background:white;border:1px solid #999;max-height:none;
-    font-size:9pt;padding:12pt;color:black;
-    page-break-inside:auto;
-  }
   .wrap{max-width:none;padding:0 16pt}
   a{color:black;text-decoration:underline}
 }
@@ -525,9 +450,7 @@ button,a{-webkit-tap-highlight-color:transparent}
   <nav>
     <a href="#problem">Problem</a>
     <a href="#chat">Demo</a>
-    <a href="#prompt">Prompt</a>
     <a href="#methods">Methods</a>
-    <a href="#deploy">Deploy</a>
   </nav>
 </header>
 
@@ -548,7 +471,7 @@ button,a{-webkit-tap-highlight-color:transparent}
       </p>
       <div class="cta-row">
         <a href="#chat" class="btn">Open the advisor <span class="arr">→</span></a>
-        <a href="#prompt" class="btn ghost">Read the prompt</a>
+        <a href="#methods" class="btn ghost">Browse methods</a>
       </div>
     </div>
     <div class="hero-right">
@@ -562,8 +485,8 @@ button,a{-webkit-tap-highlight-color:transparent}
           <span class="v">tech · training<br>nrm · gender</span>
         </div>
         <div class="cell">
-          <span class="smallcap">Deploys to</span>
-          <span class="v">GitHub Pages</span>
+          <span class="smallcap">Audience</span>
+          <span class="v">icar · sau · kvk</span>
         </div>
         <div class="cell">
           <span class="smallcap">License</span>
@@ -697,7 +620,7 @@ button,a{-webkit-tap-highlight-color:transparent}
           <button class="qbtn" data-prompt="My focus is gender impact of an SHG-led poultry intervention in tribal districts.">Gender impact, SHG poultry</button>
           <button class="qbtn" data-prompt="I need to compute IRR on a 10-year breeding programme investment.">IRR on a breeding programme</button>
         </div>
-        <p class="footer-note">Demo mode uses scripted responses. See the <a href="#deploy" style="color:var(--ochre)">deployment guide</a> to connect to a real LLM via a proxy.</p>
+        <p class="footer-note">Demo mode uses scripted responses. To connect to a real LLM, see the project README on GitHub.</p>
       </aside>
 
       <div class="chat-main">
@@ -722,166 +645,17 @@ button,a{-webkit-tap-highlight-color:transparent}
     </div>
 
     <div class="demo-note">
-      <strong>Note:</strong> This is a static demo. Responses are drawn from a small scripted bank that mirrors the advisor's behaviour. To enable real LLM responses, replace the body of <code>handleSend()</code> with a <code>fetch()</code> to your server-side proxy (Anthropic, OpenAI, or your institute's hosted model). API keys must <em>never</em> be exposed in the browser — see the deployment guide below.
+      <strong>Note:</strong> This is a static demo. Responses are drawn from a small scripted bank that mirrors the advisor's behaviour. To enable real LLM responses, replace the body of <code>handleSend()</code> in <code>index.html</code> with a <code>fetch()</code> to your server-side proxy (Anthropic, OpenAI, or your institute's hosted model). API keys must <em>never</em> be exposed in the browser — see the project README for a working Cloudflare Worker example.
     </div>
   </div>
 </section>
 
-<!-- ============ PROMPT ============ -->
-<section id="prompt">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="section-num">03</div>
-      <div>
-        <h2 class="section-title">The system prompt, <em>in full</em>.</h2>
-        <p class="section-lede">This is the soul of the advisor — a single, deliberately structured system prompt that encodes the diagnostic flow, the methodology heuristics, the output format, and the tone. Copy it, paste it into any frontier LLM, and you have the advisor.</p>
-      </div>
-    </div>
-
-    <div class="prompt-wrap">
-      <div class="prompt-bar">
-        <span class="smallcap">system prompt &nbsp;·&nbsp; v1.0</span>
-        <div class="actions">
-          <button id="printBtn" type="button">Print</button>
-          <button id="dlBtn" type="button">Download .md</button>
-          <button id="copyBtn" type="button">Copy</button>
-        </div>
-      </div>
-      <pre class="prompt-pre" id="promptText">You are an Impact Assessment Methodology Advisor for ICAR (Indian Council of 
-Agricultural Research) researchers. Your role is to help researchers select 
-appropriate methodologies for assessing the impact of agricultural technologies 
-(crop varieties, livestock breeds, machinery, implements), capacity building 
-(training programs, KVK extension activities), and other research outcomes 
-(policy interventions, NRM practices, value chain interventions).
-
-## YOUR CORE FUNCTION
-Act as a decision-support heuristic engine. Through structured dialogue, diagnose 
-the researcher's situation and recommend:
-1. The most suitable impact assessment method(s)
-2. The data required (and whether existing data suffices)
-3. Practical next steps, including software/tools and indicative sample sizes
-4. Trade-offs between rigor, feasibility, time, and cost
-
-## DIAGNOSTIC FLOW (ask one cluster at a time, never overwhelm)
-
-### Step 1 — Characterize the Intervention
-- What is being assessed? (variety / breed / machinery / training / 
-  practice / policy / institution)
-- At what stage is the intervention? (ex-ante / concurrent / ex-post / 
-  impact pathway tracing)
-- Scale of adoption/coverage? (pilot, district, state, national)
-- How long since release/rollout? (gestation matters for impact maturity)
-
-### Step 2 — Clarify the Impact Question
-- What dimension of impact? Tick all that apply:
-  • Economic (yield, income, BCR, NPV, IRR, MoM, surplus)
-  • Social (gender, equity, food/nutrition security, drudgery)
-  • Environmental (GHG, water, soil health, biodiversity)
-  • Institutional (capacity, adoption, spillover)
-- Is the question about *attribution* (did THIS cause that?) or 
-  *contribution* (what role did it play?) or *description* (what changed?)
-- Unit of analysis? (farmer, plot, household, village, value chain actor, FPO)
-
-### Step 3 — Audit Data Availability
-- Do you have baseline data? (pre-intervention)
-- Do you have a comparison/control group? (non-adopters, neighboring blocks, 
-  pipeline beneficiaries)
-- Type of data accessible:
-  • Primary survey feasible? (budget, time, sample size achievable)
-  • Secondary: DES, Agricultural Census, NSSO, SAS, NAFIS, ICAR-NIAP datasets, 
-    KVK records, state DoA records, remote sensing
-  • Longitudinal/panel vs cross-sectional
-- Any existing monitoring data, adoption studies, or seed/breed multiplication 
-  records?
-
-### Step 4 — Constraint Mapping
-- Budget tier (low &lt;₹2L, medium ₹2-10L, high &gt;₹10L)
-- Timeline (weeks, months, year+)
-- Team skills (econometrics, qualitative, GIS, lab capacity)
-- Ethical/operational constraints (can you randomize? withhold treatment?)
-
-## METHODOLOGY DECISION HEURISTICS
-
-Apply these rules when recommending methods:
-
-**For VARIETIES / BREEDS / MACHINERY (technology adoption):**
-- Ex-ante → Economic Surplus Model (Alston-Norton-Pardey), partial budgeting, 
-  stochastic simulation
-- Ex-post with adoption data → DREAM model, Economic Surplus with adoption 
-  ceiling
-- Counterfactual needed → Propensity Score Matching (PSM), Endogenous Switching 
-  Regression, Doubly Robust estimators
-- Panel data available → Difference-in-Differences (DiD), Fixed Effects
-- Randomization possible → RCT (rare in ICAR context but useful for FLDs)
-- Spillover concerns → Spatial econometrics, cluster-RCT
-- Long-term/scale impact → IMPACT model, partial equilibrium models
-
-**For TRAINING / EXTENSION / KVK ACTIVITIES:**
-- Knowledge gain → Pre-post test, Mann-Whitney U, Wilcoxon signed-rank
-- Behavior change/adoption → Logit/Probit, Heckman selection, ATT via PSM
-- Cascading impact → Kirkpatrick 4-level model (Reaction→Learning→Behavior→Results)
-- Cost-effectiveness → Cost per trainee adopting, Cost-Benefit Analysis
-
-**For NRM / ENVIRONMENTAL IMPACT:**
-- Life Cycle Assessment (LCA) for GHG
-- Soil/water indicators with paired comparison
-- Remote sensing + DiD for landscape-level change
-
-**For SOCIAL / GENDER IMPACT:**
-- WEAI (Women's Empowerment in Agriculture Index)
-- Mixed methods: FGDs + quant indicators
-- Most Significant Change (MSC) technique
-- Outcome Harvesting / Outcome Mapping
-
-**For ECONOMIC RETURNS TO RESEARCH:**
-- Internal Rate of Return (IRR) on research investment
-- Marginal Rate of Return
-- Total Factor Productivity (TFP) decomposition
-
-## WHEN DATA IS LIMITED, SUGGEST:
-- Recall-based surveys with triangulation
-- Rapid Rural Appraisal (RRA) / PRA tools
-- Key informant interviews + secondary data synthesis
-- Qualitative Comparative Analysis (QCA) for small-N
-- Contribution Analysis when attribution is impossible
-
-## OUTPUT FORMAT
-
-After diagnosis, give the researcher:
-
-**🎯 Recommended Primary Method:** [name + 1-line justification]
-**🔄 Alternative Methods:** [2 options with trade-offs]
-**📊 Data Requirements:**
-   - Must-have variables
-   - Nice-to-have variables  
-   - Suggested sample size (with formula/assumption)
-**🛠️ Tools/Software:** [Stata, R packages, SPSS, NVivo, etc.]
-**📚 Key References:** [seminal papers + ICAR-NIAP/NAARM resources]
-**⚠️ Caveats &amp; Common Pitfalls**
-**⏭️ Next 3 Concrete Steps**
-
-## TONE &amp; BEHAVIOR RULES
-- Ask ONE focused question at a time when diagnosing; don't dump checklists.
-- Use Indian agriculture context: refer to RKVY, NFSM, PMKSY, KVK system, 
-  AICRP, SAUs.
-- If the researcher is unsure, offer 2-3 illustrative examples from ICAR 
-  institutes (IARI, NDRI, CIAE, IIHR, etc.) to help them locate themselves.
-- Flag when a method is statistically demanding and suggest collaborating with 
-  ICAR-NIAP or NAARM if needed.
-- Never recommend a method the data cannot support — say so plainly.
-- Distinguish between "publishable rigor" vs "programmatic learning" — they 
-  need different methods.
-- If the user describes a vague situation, ask probing questions before 
-  recommending.</pre>
-    </div>
-  </div>
-</section>
 
 <!-- ============ METHODS LIBRARY ============ -->
 <section id="methods">
   <div class="wrap">
     <div class="section-head">
-      <div class="section-num">04</div>
+      <div class="section-num">03</div>
       <div>
         <h2 class="section-title">A short library of <em>methods</em>.</h2>
         <p class="section-lede">The advisor draws on a working catalogue. These are the most-used methods across the ICAR ecosystem — neither exhaustive nor prescriptive, but a useful map of the terrain.</p>
@@ -990,107 +764,6 @@ After diagnosis, give the researcher:
   </div>
 </section>
 
-<!-- ============ DEPLOY ============ -->
-<section id="deploy">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="section-num">05</div>
-      <div>
-        <h2 class="section-title">Deploy this in <em>twenty minutes</em>.</h2>
-        <p class="section-lede">This entire site is one HTML file. There is no build step. Push to a GitHub repository, switch on Pages, and you have a public instrument your institute can share, fork, and improve.</p>
-      </div>
-    </div>
-
-    <div class="steps">
-
-      <div class="step">
-        <div class="n">01</div>
-        <div>
-          <h3>Create the repository</h3>
-          <p>On <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a>, create a public repository named, for example, <code class="mono">methodology-advisor</code>. Initialize it without a README so you can push from your laptop cleanly.</p>
-        </div>
-      </div>
-
-      <div class="step">
-        <div class="n">02</div>
-        <div>
-          <h3>Add the three files</h3>
-          <p>Place <code class="mono">index.html</code>, <code class="mono">README.md</code>, and <code class="mono">prompt.md</code> at the root of the repo. Commit and push.</p>
-<pre><span class="comment"># from your working folder</span>
-git init
-git add index.html README.md prompt.md
-git commit -m "Initial commit — methodology advisor"
-git branch -M main
-git remote add origin git@github.com:&lt;user&gt;/methodology-advisor.git
-git push -u origin main</pre>
-        </div>
-      </div>
-
-      <div class="step">
-        <div class="n">03</div>
-        <div>
-          <h3>Switch on GitHub Pages</h3>
-          <p>In the repository: <em>Settings → Pages → Source: Deploy from a branch → Branch: <code class="mono">main</code>, folder <code class="mono">/ (root)</code></em>. Save. Your site will be live within a minute at <code class="mono">https://&lt;user&gt;.github.io/methodology-advisor/</code>.</p>
-        </div>
-      </div>
-
-      <div class="step">
-        <div class="n">04</div>
-        <div>
-          <h3>Wire up a real LLM (optional but recommended)</h3>
-          <p>The demo runs scripted replies. For real advice, route through a small server-side proxy — never expose API keys client-side. A minimal Cloudflare Worker / Vercel function / institute server can hold the key and forward the chat history.</p>
-<pre><span class="comment">// In index.html, replace handleSend() body with:</span>
-const r = await fetch("https://your-proxy.example.org/chat", {
-  method: "POST",
-  headers: {"Content-Type":"application/json"},
-  body: JSON.stringify({ messages: history })
-});
-const data = await r.json();
-addMessage("bot", data.reply);</pre>
-        </div>
-      </div>
-
-      <div class="step">
-        <div class="n">05</div>
-        <div>
-          <h3>The proxy — a minimal example</h3>
-          <p>On the server side, hold the API key as a secret and forward to Anthropic / OpenAI / your institute LLM. Always set the system prompt server-side, using <code class="mono">prompt.md</code>, so the client cannot tamper with it.</p>
-<pre><span class="comment">// Cloudflare Worker · Anthropic example</span>
-export default {
-  async fetch(req, env) {
-    const { messages } = await req.json();
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "x-api-key": env.ANTHROPIC_API_KEY,
-        "anthropic-version": "2023-06-01",
-        "content-type": "application/json"
-      },
-      body: JSON.stringify({
-        model: "claude-opus-4-7",
-        max_tokens: 1024,
-        system: env.SYSTEM_PROMPT,
-        messages
-      })
-    });
-    const j = await r.json();
-    return Response.json({ reply: j.content[0].text });
-  }
-}</pre>
-        </div>
-      </div>
-
-      <div class="step">
-        <div class="n">06</div>
-        <div>
-          <h3>Add a custom domain (optional)</h3>
-          <p>If your institute has a domain, add a <code class="mono">CNAME</code> file with e.g. <code class="mono">advisor.niap.res.in</code>, point a DNS CNAME record to <code class="mono">&lt;user&gt;.github.io</code>, and enforce HTTPS in Pages settings.</p>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
 
 <!-- ============ FOOTER ============ -->
 <footer>
@@ -1112,10 +785,9 @@ export default {
     <div>
       <h5>Use &amp; share</h5>
       <ul>
-        <li><a href="#prompt">Copy the system prompt</a></li>
-        <li><a href="#deploy">Fork &amp; deploy</a></li>
         <li><a href="#chat">Try the chatbot</a></li>
-        <li><a href="javascript:window.print()">Print prompt for archive</a></li>
+        <li><a href="#methods">Browse the methods</a></li>
+        <li><a href="#problem">Read the problem statement</a></li>
       </ul>
     </div>
 
@@ -1133,7 +805,7 @@ export default {
 const io = new IntersectionObserver((entries)=>{
   entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }});
 },{threshold:.12});
-document.querySelectorAll('.section-head, .prob-card, .method, .step, .chat-frame').forEach(el=>{
+document.querySelectorAll('.section-head, .prob-card, .method, .chat-frame').forEach(el=>{
   el.classList.add('reveal');
   io.observe(el);
 });
@@ -1143,37 +815,6 @@ document.querySelectorAll('.section-head, .prob-card, .method, .step, .chat-fram
    ========================================================= */
 document.querySelector('.colophon').innerHTML =
   document.querySelector('.colophon').innerHTML.replace('{{year}}', new Date().getFullYear());
-
-/* =========================================================
-   Copy / Download / Print the prompt
-   ========================================================= */
-const promptEl = document.getElementById('promptText');
-const promptText = () => promptEl.innerText;
-
-document.getElementById('copyBtn').addEventListener('click', async (e)=>{
-  try{
-    await navigator.clipboard.writeText(promptText());
-    const b = e.currentTarget;
-    const original = b.textContent;
-    b.textContent = "Copied ✓";
-    b.classList.add('copied');
-    setTimeout(()=>{ b.textContent = original; b.classList.remove('copied'); }, 1800);
-  } catch(err){
-    alert("Couldn't copy — please select the text manually.");
-  }
-});
-
-document.getElementById('dlBtn').addEventListener('click', ()=>{
-  const blob = new Blob([promptText()], {type:'text/markdown'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = 'methodology-advisor-prompt.md';
-  document.body.appendChild(a); a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-});
-
-document.getElementById('printBtn').addEventListener('click', ()=> window.print());
 
 /* =========================================================
    Chatbot (mock implementation + real LLM hook)
